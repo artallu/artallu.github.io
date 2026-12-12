@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raviteja Allu - Projects</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="project.css">
+</head>
+<body>
+    <header>
+        <nav class="container mx-auto flex justify-between items-center p-4">
+            <a href="index.html" class="nav-logo text-2xl">Raviteja Allu</a>
+            <ul class="flex space-x-6">
+                <li><a href="about.html">About Me</a></li>
+                <li><a href="experience.html">Experience</a></li>
+                <li><a href="publications.html">Publications</a></li>
+                <li><a href="projects.html" class="font-semibold" style="color: var(--accent);">Projects</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="projects">
+            <h2 class="text-3xl font-bold mb-8">Projects</h2>
+
+            <a href="isac-third-eye.html" class="project-card">
+                <canvas id="card-anim" width="1350" height="630" aria-label="Animated illustration: sensing sites
+                    detect a pedestrian hidden from a car by a stopped bus"></canvas>
+                <div class="project-card-text">
+                    <span class="tag">6G &middot; ISAC &middot; Digital twin &middot; Road safety</span>
+                    <h3>The network as a third eye</h3>
+                    <p>Can a 6G mobile network see a pedestrian that a car cannot? This project couples a digital
+                    twin of a real Dublin junction with the 3GPP channel model for integrated sensing and
+                    communication (ISAC) and a 5G NR sensing receiver. The aim is to find out when the network can
+                    detect a road user hidden behind a stopped bus, and warn approaching vehicles in time.</p>
+                    <span class="btn">Read more &rarr;</span>
+                </div>
+            </a>
+        </section>
+    </main>
+
+    <footer>
+        <p class="text-center">&copy; 2025 Raviteja Allu. All Rights Reserved.</p>
+    </footer>
+    <script src="isac-anim.js"></script>
+    <script>ISAC.scene("card-anim", {compact: true});</script>
+</body>
+</html>

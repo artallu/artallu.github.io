@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raviteja Allu - The network as a third eye</title>
+    <meta name="description" content="Can a 6G network see a pedestrian that a car cannot? Integrated sensing and communication
+        (ISAC) in a digital twin of a Dublin junction.">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="project.css">
+</head>
+<body>
+    <header>
+        <nav class="container mx-auto flex justify-between items-center p-4">
+            <a href="index.html" class="nav-logo text-2xl">Raviteja Allu</a>
+            <ul class="flex space-x-6">
+                <li><a href="about.html">About Me</a></li>
+                <li><a href="experience.html">Experience</a></li>
+                <li><a href="publications.html">Publications</a></li>
+                <li><a href="projects.html" class="font-semibold" style="color: var(--accent);">Projects</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+    <section class="proj">
+        <span class="tag">Project &middot; 6G &middot; Integrated sensing and communication &middot; Road safety</span>
+        <h1>The network as a third eye: seeing the pedestrian the car cannot</h1>
+        <p class="lead">A pedestrian steps out from in front of a stopped bus. The car overtaking the bus cannot see
+        them until it is almost too late. The mobile network around the junction, with sites on lamp posts and
+        building facades, looks at the same street from several other angles. This project asks whether a 6G
+        network that senses as well as communicates can detect that pedestrian and warn the car in time.</p>
+
+        <div class="figure">
+            <canvas id="scene" width="1350" height="630" aria-label="Animated illustration of a car, a stopped bus,
+                a hidden pedestrian and four network sensing sites"></canvas>
+            <p class="caption"><b>Illustration.</b> The dark wedge is what the car cannot see behind the bus. Blue
+            dashed lines are network sites with a line of sight to the pedestrian. When two or more sites see the
+            pedestrian while the car cannot, the network sends a warning. Switch sites off to see how much the
+            outcome depends on where they are. This is a schematic, not simulation output.</p>
+        </div>
+
+        <h2>Why it matters</h2>
+        <p>Road traffic crashes kill about 1.19 million people a year, and more than half of them are pedestrians,
+        cyclists and riders of two- and three-wheelers <a class="ref" href="#r1">[1]</a>. Many crashes involving
+        pedestrians start with an occlusion: a parked van, a bus at a stop, a queue of traffic. The car's own
+        sensors (camera, radar, lidar) all need a line of sight, so they share the same blind spot.</p>
+        <p>The next generation of mobile networks is being designed to sense as well as communicate. The ITU's
+        framework for IMT-2030 (6G) lists <strong>integrated sensing and communication (ISAC)</strong> as one of
+        its usage scenarios <a class="ref" href="#r2">[2]</a>. 3GPP has studied ISAC use cases, including
+        sensing for road safety and vehicles <a class="ref" href="#r3">[3]</a>, and has added an ISAC channel
+        model to TR 38.901 <a class="ref" href="#r4">[4]</a>. Base stations already sit at junctions, on lamp
+        posts and on facades, and they look at the street from angles a car never has. The question is whether
+        that view can be turned into a timely, reliable warning <a class="ref" href="#r5">[5]</a>,
+        <a class="ref" href="#r6">[6]</a>.</p>
+
+        <h2>The approach</h2>
+        <p>We built a simulation chain that goes from the real geometry of a city junction to a warning
+        decision. Each stage uses an established model or standard, cited below.</p>
+        <div class="pipeline" id="pipeline">
+            <div class="stage"><span class="n">01</span><h4>Digital twin</h4><p>Buildings of College Green,
+                Dublin, from OpenStreetMap <a class="ref" href="#r14">[14]</a>, as a 3D radio scene
+                <a class="ref" href="#r12">[12]</a>, <a class="ref" href="#r13">[13]</a>.</p></div>
+            <div class="stage"><span class="n">02</span><h4>ISAC channel</h4><p>3GPP TR 38.901 Rel-19 target and
+                background channels, radar cross-section and Doppler <a class="ref" href="#r4">[4]</a>.</p></div>
+            <div class="stage"><span class="n">03</span><h4>NR sensing receiver</h4><p>5G NR OFDM numerology
+                <a class="ref" href="#r7">[7]</a>, OFDM radar processing <a class="ref" href="#r5">[5]</a>,
+                <a class="ref" href="#r8">[8]</a>, beamforming <a class="ref" href="#r11">[11]</a>.</p></div>
+            <div class="stage"><span class="n">04</span><h4>Detection</h4><p>Clutter removal (MTI) and
+                adaptive thresholds (CFAR) <a class="ref" href="#r9">[9]</a>, <a class="ref" href="#r10">[10]</a>.</p></div>
+            <div class="stage"><span class="n">05</span><h4>Multi-site fusion</h4><p>Combine detections from
+                several sites into positions and velocities <a class="ref" href="#r15">[15]</a>.</p></div>
+            <div class="stage"><span class="n">06</span><h4>Tracking &amp; warning</h4><p>Follow road users over
+                time and decide when to warn a vehicle <a class="ref" href="#r15">[15]</a>.</p></div>
+        </div>
+
+        <h3>1. A digital twin of a real junction</h3>
+        <p>College Green in Dublin is a busy junction with buses, cars, cyclists and heavy foot traffic. The
+        twin is built from OpenStreetMap building footprints and heights <a class="ref" href="#r14">[14]</a>,
+        extruded into a 3D radio scene with material properties from ITU-R P.2040 <a class="ref" href="#r13">[13]</a>,
+        ready for ray tracing with Sionna RT <a class="ref" href="#r12">[12]</a>. It answers geometric questions exactly: which points of the street
+        can the car see, which can each candidate network site see, and from which direction.</p>
+
+        <h3>2. Seeing is not enough: the Doppler blind direction</h3>
+        <p>Moving road users stand out from buildings because of their Doppler shift. A sensing receiver
+        removes everything that does not move (moving-target indication, MTI <a class="ref" href="#r9">[9]</a>).
+        That has a well-known side effect: a site only measures the <em>radial</em> part of the pedestrian's
+        velocity. Someone walking across the site's line of sight has almost no radial velocity, and the MTI
+        filter treats them like a wall. So a site must not only see the pedestrian, but also see them from a
+        direction in which they are moving towards or away from it.</p>
+        <div class="figure">
+            <canvas id="geometry" width="1350" height="630" aria-label="Interactive illustration of sight lines
+                and radial velocity from each site"></canvas>
+            <p class="caption"><b>Try it.</b> Move the pedestrian out from the bus and change their walking
+            direction. Blue lines have a clear line of sight and a useful radial velocity. Amber lines see the
+            pedestrian, but almost side-on, so the Doppler shift is too small. Red dashed lines are blocked. The bars
+            show the share of the walking speed that each site can measure. Schematic 2D geometry.</p>
+        </div>
+
+        <h3>3. A 5G NR sensing receiver</h3>
+        <p>Each site transmits NR OFDM signals <a class="ref" href="#r7">[7]</a> and receives the echoes. Range
+        comes from the delay of an echo across subcarriers, and Doppler from its phase change across OFDM
+        symbols. This is the standard OFDM radar principle <a class="ref" href="#r5">[5]</a>,
+        <a class="ref" href="#r8">[8]</a>. An antenna array steers a receive beam towards the street
+        <a class="ref" href="#r11">[11]</a>, and an ordered-statistic CFAR detector
+        <a class="ref" href="#r10">[10]</a> sets the threshold from the local noise and clutter, so that the
+        false-alarm rate is controlled. The 3GPP ISAC channel model <a class="ref" href="#r4">[4]</a> supplies
+        realistic echoes for pedestrians and vehicles, including their radar cross-section, and the background
+        reflections of the environment.</p>
+        <div class="figure">
+            <canvas id="rd" width="900" height="420" aria-label="Animated conceptual range-Doppler map"></canvas>
+            <p class="caption"><b>Concept.</b> A range-Doppler map. Static buildings sit at zero Doppler, a
+            car moves fast and a pedestrian moves slowly. Turn on MTI to remove the static echoes, then CFAR to
+            mark detections. The map is synthetic and only shows the principle.</p>
+        </div>
+
+        <h3>4. From several sites to one picture</h3>
+        <p>One site alone cannot place a hidden pedestrian reliably: with no line of sight, the first echo
+        comes via a reflection and the measured range is biased. Several sites with different viewpoints give
+        independent range, angle and Doppler measurements of the same person. Fusing them gives a position
+        and a 2D velocity, and tracking over time separates a real person from clutter
+        <a class="ref" href="#r15">[15]</a>. Every result is checked against an identical "empty street" twin,
+        so that chance hits from clutter are measured, not counted as detections.</p>
+
+        <h3>5. Where to put the sites</h3>
+        <p>Coverage depends on where the sites are: a lamp post close to the kerb, a facade across the street,
+        the junction mast. Recent work on device-free pedestrian localisation in a city digital twin found that
+        coverage comes from diverse bearings rather than proximity <a class="ref" href="#r16">[16]</a>. Line of
+        sight, the Doppler blind direction and clutter from other road users all pull the choice in different
+        directions, and the study is about finding placements that work for real streets.</p>
+
+        <div class="note">
+            <strong>Status:</strong> ongoing research at Trinity College Dublin. The results will be published
+            in a forthcoming paper; this page describes the problem and the approach only.
+        </div>
+
+        <h2>References</h2>
+        <ol class="refs">
+            <li id="r1">World Health Organization, <em>Global status report on road safety 2023</em>, Geneva, 2023.
+                <a class="ref" href="https://www.who.int/publications/i/item/9789240086517">link</a></li>
+            <li id="r2">ITU-R Recommendation M.2160, &ldquo;Framework and overall objectives of the future
+                development of IMT for 2030 and beyond,&rdquo; 2023.
+                <a class="ref" href="https://www.itu.int/rec/R-REC-M.2160">link</a></li>
+            <li id="r3">3GPP TR 22.837, &ldquo;Study on integrated sensing and communication,&rdquo; Release 19.
+                <a class="ref" href="https://www.3gpp.org/DynaReport/22837.htm">link</a></li>
+            <li id="r4">3GPP TR 38.901 V19, &ldquo;Study on channel model for frequencies from 0.5 to 100 GHz,&rdquo;
+                Clause 7.9 (ISAC channel model).
+                <a class="ref" href="https://www.3gpp.org/DynaReport/38901.htm">link</a></li>
+            <li id="r5">C. Sturm and W. Wiesbeck, &ldquo;Waveform design and signal processing aspects for fusion of
+                wireless communications and radar sensing,&rdquo; <em>Proc. IEEE</em>, vol. 99, no. 7,
+                pp. 1236&ndash;1259, 2011. <a class="ref" href="https://doi.org/10.1109/JPROC.2011.2131110">doi</a></li>
+            <li id="r6">F. Liu, Y. Cui, C. Masouros, J. Xu, T. X. Han, Y. C. Eldar and S. Buzzi, &ldquo;Integrated
+                sensing and communications: Toward dual-functional wireless networks for 6G and beyond,&rdquo;
+                <em>IEEE J. Sel. Areas Commun.</em>, vol. 40, no. 6, pp. 1728&ndash;1767, 2022.
+                <a class="ref" href="https://doi.org/10.1109/JSAC.2022.3156632">doi</a></li>
+            <li id="r7">3GPP TS 38.211, &ldquo;NR; Physical channels and modulation.&rdquo;
+                <a class="ref" href="https://www.3gpp.org/DynaReport/38211.htm">link</a></li>
+            <li id="r8">M. Braun, &ldquo;OFDM radar algorithms in mobile communication networks,&rdquo; Ph.D.
+                dissertation, Karlsruhe Institute of Technology, 2014.</li>
+            <li id="r9">M. A. Richards, <em>Fundamentals of Radar Signal Processing</em>, 2nd ed. McGraw-Hill, 2014.</li>
+            <li id="r10">H. Rohling, &ldquo;Radar CFAR thresholding in clutter and multiple target situations,&rdquo;
+                <em>IEEE Trans. Aerosp. Electron. Syst.</em>, vol. AES-19, no. 4, pp. 608&ndash;621, 1983.
+                <a class="ref" href="https://doi.org/10.1109/TAES.1983.309350">doi</a></li>
+            <li id="r11">H. L. Van Trees, <em>Optimum Array Processing</em>. Wiley, 2002.</li>
+            <li id="r12">J. Hoydis, F. A&iuml;t Aoudia, S. Cammerer, M. Nimier-David, N. Binder, G. Marcus and
+                A. Keller, &ldquo;Sionna RT: Differentiable ray tracing for radio propagation modeling,&rdquo; in
+                <em>Proc. IEEE Globecom Workshops</em>, 2023, pp. 317&ndash;321.</li>
+            <li id="r13">ITU-R Recommendation P.2040, &ldquo;Effects of building materials and structures on
+                radiowave propagation above about 100 MHz.&rdquo;
+                <a class="ref" href="https://www.itu.int/rec/R-REC-P.2040">link</a></li>
+            <li id="r14">Map data &copy; OpenStreetMap contributors, available under the Open Database Licence.
+                <a class="ref" href="https://www.openstreetmap.org/copyright">link</a></li>
+            <li id="r15">Y. Bar-Shalom, X. R. Li and T. Kirubarajan, <em>Estimation with Applications to Tracking
+                and Navigation</em>. Wiley, 2001.</li>
+            <li id="r16">Y. Cho, S. H. Oh, G. Kim and S. H. Lee, &ldquo;Digital-twin-based deployment analysis for
+                UE-free ISAC pedestrian localization,&rdquo; in <em>Proc. ICTC</em>, 2026, pp. 1000&ndash;1003.
+                <a class="ref" href="https://doi.org/10.1109/ICTC71249.2026.11797297">doi</a></li>
+        </ol>
+        <p class="mt-8"><a href="projects.html" class="btn">&larr; All projects</a></p>
+    </section>
+    </main>
+
+    <footer>
+        <p class="text-center">&copy; 2025 Raviteja Allu. All Rights Reserved.</p>
+    </footer>
+    <script src="isac-anim.js"></script>
+    <script>
+        ISAC.scene("scene");
+        ISAC.geometry("geometry");
+        ISAC.rdmap("rd");
+        ISAC.pipeline("pipeline");
+    </script>
+</body>
+</html>

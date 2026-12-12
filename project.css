@@ -1,0 +1,56 @@
+/* Styles for the project pages; uses the variables of style.css (Modern Tech Theme). */
+.project-card {
+    display: block; background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px; overflow: hidden; transition: transform 0.3s, border-color 0.3s; text-decoration: none;
+}
+.project-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+.project-card canvas { width: 100%; height: auto; display: block; background: #0b1222; }
+.project-card-text { padding: 1.5rem 2rem 2rem; }
+.project-card-text h3 { font-size: 1.6rem; font-weight: 800; margin: 0.4rem 0 0.6rem; color: var(--text-main); }
+.project-card-text p { color: var(--text-muted); margin-bottom: 1.2rem; }
+.tag { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--accent); }
+
+.proj { max-width: 960px; margin: 0 auto; }
+.proj h1 { font-size: 2.6rem; font-weight: 800; line-height: 1.15; margin: 0.5rem 0 1rem;
+    background: linear-gradient(90deg, #fff, #94a3b8); -webkit-background-clip: text; background-clip: text;
+    color: transparent; }
+.proj h2 { font-size: 1.6rem; font-weight: 700; margin: 2.5rem 0 1rem; }
+.proj h3 { font-size: 1.15rem; font-weight: 600; margin: 1.5rem 0 0.5rem; color: var(--text-main); }
+.proj p, .proj li { color: var(--text-muted); margin-bottom: 0.8rem; }
+.proj ul { list-style: disc; padding-left: 1.5rem; }
+.proj strong { color: var(--text-main); }
+.proj a.ref { color: var(--accent); text-decoration: none; font-size: 0.85em; }
+.proj a.ref:hover { text-decoration: underline; }
+.lead { font-size: 1.15rem; }
+
+.figure { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px;
+    padding: 1rem; margin: 1.5rem 0; }
+.figure canvas { width: 100%; height: auto; display: block; border-radius: 8px; background: #0b1222; }
+.figure .caption { font-size: 0.85rem; color: var(--text-muted); margin: 0.7rem 0.2rem 0; }
+.figure .caption b { color: var(--accent); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; margin-top: 0.8rem;
+    font-size: 0.85rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+.controls button { border: 1px solid var(--accent); color: var(--accent); background: transparent;
+    border-radius: 4px; padding: 0.2rem 0.8rem; }
+.controls button:hover { background: var(--accent-glow); }
+.controls input[type=range] { accent-color: var(--accent); width: 220px; }
+.controls label { cursor: pointer; }
+.controls input[type=checkbox] { accent-color: var(--accent); margin-right: 0.3rem; }
+
+.pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 0.8rem; margin: 1.2rem 0; }
+.stage { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px;
+    padding: 0.9rem; transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s; }
+.stage.on { border-color: var(--accent); box-shadow: 0 0 18px var(--accent-glow); transform: translateY(-3px); }
+.stage .n { font-family: 'JetBrains Mono', monospace; color: var(--accent); font-size: 0.8rem; }
+.stage h4 { color: var(--text-main); font-weight: 600; margin: 0.2rem 0 0.3rem; font-size: 1rem; }
+.stage p { font-size: 0.82rem; margin: 0; }
+
+.note { border-left: 3px solid var(--accent); padding: 0.6rem 1rem; background: rgba(56, 189, 248, 0.06);
+    border-radius: 0 8px 8px 0; color: var(--text-muted); margin: 1.5rem 0; }
+.refs { font-size: 0.85rem; }
+.refs li { margin-bottom: 0.5rem; }
+.refs { list-style: none !important; padding-left: 0 !important; counter-reset: r; }
+.refs li { counter-increment: r; padding-left: 2.2rem; position: relative; }
+.refs li::before { content: "[" counter(r) "]"; position: absolute; left: 0; color: var(--accent);
+    font-family: 'JetBrains Mono', monospace; }
+@media (max-width: 768px) { .proj h1 { font-size: 1.9rem; } }
